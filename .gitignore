@@ -1,0 +1,10 @@
+# Ambiente, músicas e modelos de cada pessoa
+.venv/
+jobs/
+models/
+.update/
+dist/
+__pycache__/
+*.pyc
+# Configuração local do Claude Code
+.claude/

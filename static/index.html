@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Karaoke Maker</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFC93C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='2' width='6' height='12' rx='3'/%3E%3Cpath d='M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="offline" id="offline" hidden>
+    Sem ligação ao Karaoke Maker. A janela do <strong>iniciar.bat</strong> continua aberta?
+  </div>
+
+  <main class="wrap">
+    <header class="top">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg>
+        <span>Karaoke <span class="accent">Maker</span></span>
+      </div>
+      <p class="tagline">Larga uma música. Sai um vídeo de karaoke, com a letra a acompanhar a voz.</p>
+    </header>
+
+    <section id="drop" class="drop" data-mode="single" aria-label="Enviar músicas">
+      <input id="file" type="file" accept="audio/*,video/*,.mp3,.wav,.flac,.m4a,.ogg,.opus" multiple hidden>
+      <input id="slot-file" type="file" accept="audio/*,video/*,.mp3,.wav,.flac,.m4a,.ogg,.opus" hidden>
+
+      <div class="mode" role="radiogroup" aria-label="O que tens desta música">
+        <button type="button" role="radio" data-mode="single" aria-checked="true">Só a música</button>
+        <button type="button" role="radio" data-mode="pair" aria-checked="false">Música + instrumental</button>
+      </div>
+
+      <div class="single-view" id="single-view" tabindex="0" role="button" aria-label="Escolher músicas para transformar em karaoke">
+        <div class="drop-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        </div>
+        <h2>Arrasta para aqui a tua música</h2>
+        <p>ou <u>clica para escolher</u> · MP3, WAV, FLAC, M4A, OGG ou um vídeo</p>
+      </div>
+
+      <div class="pair-view" id="pair-view" hidden>
+        <div class="slots">
+          <div class="slot" data-slot="vocal" tabindex="0" role="button" aria-label="Escolher a música com voz">
+            <span class="slot-tag">1 · Música com voz</span>
+            <strong class="slot-name">Arrasta ou clica</strong>
+            <span class="slot-help">daqui sai a letra</span>
+          </div>
+          <button class="swap" id="swap" type="button" title="Trocar os dois ficheiros" aria-label="Trocar os dois ficheiros">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>
+          </button>
+          <div class="slot" data-slot="inst" tabindex="0" role="button" aria-label="Escolher o instrumental">
+            <span class="slot-tag">2 · Instrumental (sem voz)</span>
+            <strong class="slot-name">Arrasta ou clica</strong>
+            <span class="slot-help">é o som do vídeo</span>
+          </div>
+        </div>
+        <p class="pair-note">Não precisam de começar exatamente ao mesmo tempo: o Karaoke Maker alinha-os sozinho.</p>
+        <button class="btn primary go" id="pair-go" type="button" disabled>Criar karaoke</button>
+      </div>
+
+      <div class="drop-opts" id="drop-opts">
+        <label for="lang">Língua da letra</label>
+        <select id="lang"><option value="auto">Automático</option></select>
+      </div>
+    </section>
+
+    <section id="jobs" class="jobs" aria-live="polite"></section>
+    <p class="empty" id="empty" hidden>
+      Ainda não há músicas. A primeira demora mais: os modelos de IA (~1,7 GB) são descarregados uma única vez.
+    </p>
+    <footer class="foot" id="foot"></footer>
+  </main>
+
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form method="dialog" class="editor">
+      <header>
+        <h3 id="editor-title">Corrigir letra</h3>
+        <p>Corrige as palavras que saíram mal. Deixa uma linha vazia para a apagar. Os tempos das palavras que não mudares ficam iguais.</p>
+      </header>
+      <ol id="lines"></ol>
+      <footer>
+        <button class="btn" value="cancel" formnovalidate>Cancelar</button>
+        <button class="btn primary" id="save" value="save">Guardar e gerar o vídeo de novo</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <div class="toasts" id="toasts" aria-live="assertive"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

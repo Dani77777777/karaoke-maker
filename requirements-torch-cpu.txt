@@ -1,0 +1,5 @@
+# PyTorch só para o processador (computadores sem placa NVIDIA).
+# Fixo na 2.8: o alinhamento das palavras usa torchaudio.functional.forced_align, que sai na 2.9.
+--index-url https://download.pytorch.org/whl/cpu
+torch==2.8.0
+torchaudio==2.8.0

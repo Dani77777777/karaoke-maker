@@ -1,0 +1,13 @@
+# Os .bat precisam de CRLF no Windows (com LF o cmd às vezes não encontra os rótulos)
+*.bat text eol=crlf
+*.py text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.js text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+
+# Fora do ZIP das releases (só servem para desenvolver)
+tools/ export-ignore
+.gitattributes export-ignore
+.gitignore export-ignore
