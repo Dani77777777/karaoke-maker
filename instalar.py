@@ -17,6 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 VENV_PY = ROOT / ".venv" / "Scripts" / "python.exe"
 TORCH_VARIANT_FILE = ROOT / ".venv" / "karaoke-torch.txt"
+INSTALLED_MARK = ROOT / ".venv" / "karaoke-ok"
 WINGET_LINKS = Path(os.environ.get("LOCALAPPDATA", "")) / "Microsoft" / "WinGet" / "Links"
 TOTAL = 5
 
@@ -54,7 +55,13 @@ def has_nvidia() -> bool:
 
 
 def pip(*args: str) -> None:
-    if run([str(VENV_PY), "-m", "pip", "install", "--disable-pip-version-check", *args]) != 0:
+    command = [str(VENV_PY), "-m", "pip", "install", "--disable-pip-version-check", *args]
+    if run(command) == 0:
+        return
+    # Um download interrompido deixa um ficheiro estragado na cache do pip, e o pip
+    # recusa-o ("hashes do not match"). Tentar de novo sem cache resolve.
+    print("\n   Não correu bem; a tentar outra vez, descarregando de novo...", flush=True)
+    if run(command + ["--no-cache-dir"]) != 0:
         raise Falhou("o pip não conseguiu instalar as bibliotecas (vê as mensagens acima; a ligação à internet está boa?)")
 
 
@@ -71,8 +78,8 @@ def create_shortcut() -> None:
 
 def main() -> int:
     for stream in (sys.stdout, sys.stderr):
-        try:
-            stream.reconfigure(encoding="utf-8", errors="replace")
+        try:  # line_buffering: as mensagens saem pela ordem certa entre os outputs do pip
+            stream.reconfigure(encoding="utf-8", errors="replace", line_buffering=True)
         except Exception:
             pass
 
@@ -81,8 +88,8 @@ def main() -> int:
     if sys.version_info[:2] != (3, 12):
         raise Falhou(f"é preciso o Python 3.12 (este é o {sys.version.split()[0]}); abre o instalar.bat, que o instala")
     free_gb = shutil.disk_usage(ROOT).free / 1e9
-    if free_gb < 8:
-        print(f"  Atenção: só há {free_gb:.1f} GB livres. A app e os modelos ocupam cerca de 6 a 8 GB.")
+    if free_gb < 12:
+        print(f"  Atenção: só há {free_gb:.1f} GB livres. A instalação e os modelos precisam de cerca de 12 GB.")
 
     title(1, "ffmpeg (para ler músicas e criar os vídeos)")
     if find_ffmpeg():
@@ -103,7 +110,7 @@ def main() -> int:
     title(3, "PyTorch (o motor de IA)")
     variant = "cuda" if has_nvidia() else "cpu"
     if variant == "cuda":
-        print("   Placa NVIDIA encontrada: versão com GPU (cerca de 2,5 GB, é a parte mais demorada).")
+        print("   Placa NVIDIA encontrada: versão com GPU (cerca de 3,5 GB, é a parte mais demorada).")
     else:
         print("   Sem placa NVIDIA: versão para o processador. Funciona, mas cada música demora mais.")
     pip("-r", f"requirements-torch-{variant}.txt")
@@ -122,6 +129,9 @@ def main() -> int:
         except Exception:
             print("   Não foi possível criar o atalho (usa o iniciar.bat).")
 
+    # Marca de instalação completa: o iniciar.bat só arranca a app se ela existir
+    # (uma instalação interrompida deixa a .venv a meio e tem de recomeçar).
+    INSTALLED_MARK.write_text("ok\n", encoding="utf-8")
     print("\n  Instalação concluída!")
     print("  Os modelos de IA (~3 GB) descarregam-se sozinhos na primeira música.\n")
     return 0

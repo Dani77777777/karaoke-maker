@@ -105,8 +105,10 @@ def _pip(*args: str) -> None:
     python = ROOT / ".venv" / "Scripts" / "python.exe"
     if not python.exists():
         python = Path(sys.executable)
-    subprocess.run([str(python), "-m", "pip", "install", "--disable-pip-version-check", *args],
-                   cwd=str(ROOT), check=True)
+    command = [str(python), "-m", "pip", "install", "--disable-pip-version-check", *args]
+    if subprocess.run(command, cwd=str(ROOT)).returncode != 0:
+        # Download estragado na cache do pip: tentar de novo sem cache.
+        subprocess.run(command + ["--no-cache-dir"], cwd=str(ROOT), check=True)
 
 
 def apply_zip(zip_path: Path) -> str:

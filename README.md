@@ -13,7 +13,7 @@ Tudo corre **no teu computador** (GPU NVIDIA se houver), sem serviços pagos nem
 
 > Se o Windows mostrar "O Windows protegeu o computador", carrega em **Mais informações → Executar mesmo assim**. Acontece com qualquer ficheiro descarregado que não seja assinado.
 
-**Requisitos:** Windows 10 ou 11, cerca de 8 GB livres, 8 GB de RAM e internet na instalação e na primeira música (os modelos de IA, ~3 GB, descarregam-se uma vez).
+**Requisitos:** Windows 10 ou 11, cerca de 12 GB livres, 8 GB de RAM e internet na instalação e na primeira música (os modelos de IA, ~3 GB, descarregam-se uma vez).
 
 - **Com placa NVIDIA** (recomendado): uma música de 4 minutos fica pronta em cerca de 5 a 7 minutos.
 - **Sem placa NVIDIA:** também funciona, no processador, mas demora bastante mais (15 a 30 minutos por música).
